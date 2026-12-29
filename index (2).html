@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For You — Sorry Teddy</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#09070d;color:#fff;font-family:Arial,sans-serif}
+body{display:flex;align-items:center;justify-content:center;padding:24px 12px}
+main{width:min(900px,100%);text-align:center}
+h1{font-family:Georgia,serif;font-size:clamp(23px,4vw,42px);font-style:italic;font-weight:400;margin:8px 0 6px;color:#f4eaff;text-shadow:0 0 18px #b88aff}
+.sub{font-weight:700;color:#c89bff;font-size:clamp(15px,2.5vw,23px);margin:0 0 24px}
+.stage{width:100%;background:#000;border:1px solid #24172d;box-shadow:0 0 40px #4a247733;overflow:hidden}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1/1}
+.footer{font-size:12px;letter-spacing:1px;color:#cbb5e8;margin:16px 0 8px}
+.credit{font-weight:bold;color:#fff;margin:8px 0 14px}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+button{border:1px solid #9d70d0;background:#21132f;color:#f4eaff;padding:10px 18px;border-radius:22px;font-weight:700}
+button:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+<main>
+<h1>I couldn't say sorry out loud...</h1>
+<p class="sub">so I wrote it in many languages</p>
+<div class="stage"><canvas id="art" width="900" height="900" aria-label="An animated teddy bear made from multilingual apologies"></canvas></div>
+<p class="footer">SORRY · MANY LANGUAGES · MADE WITH HTML CANVAS</p>
+<p class="credit">@arpita_techai</p>
+<div class="controls"><button id="replay">↻ Replay</button><button id="save">↓ Save picture</button></div>
+</main>
+<script>
+const canvas=document.getElementById('art'),ctx=canvas.getContext('2d');
+const W=900,H=900,CW=9,CH=18,ROWS=50;
+const SORRY=["I'm sorry","maaf kar do","Sorry yaar","lo siento","je suis désolé","es tut mir leid","mi dispiace","desculpa","прости меня","przepraszam","özür dilerim","maafkan aku","patawad","xin lỗi","kshama karo","mannichidu","kshamisu","amake khoma koro","mala maaf kar","mane maaf karje","mainu maaf kar de","aroha mai","anteeksi","förlåt","undskyld","signome","slicha","ana asif","pardon","het spijt me"];
+const PURPLE='#7a4cc2',LAV='#d9c4ff',CREAM='#fff2e2',FUR='#a86f45',LIGHT='#e0ad7c',MUZZLE='#f2d6b3',NOSE='#2a160c',PINK='#f696dc';
+let start=performance.now(),rows=[],glows=[];
+function rand(a,b){return a+Math.random()*(b-a)}
+function ease(x){x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+function heartPath(c,x,y,s){c.beginPath();for(let i=0;i<=80;i++){let a=i/80*Math.PI*2,px=16*Math.sin(a)**3,py=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);let X=x+px*s,Y=y-py*s;i?c.lineTo(X,Y):c.moveTo(X,Y)}c.closePath()}
+function initRows(){rows=[];for(let r=0;r<ROWS;r++){let line='';while(line.length<400)line+=SORRY[Math.floor(Math.random()*SORRY.length)]+' · ';rows.push({line,off:rand(0,600),speed:(Math.random()<.5?-1:1)*rand(8,18)})}}
+function envelope(c,t){let x=120,y=230,w=660,h=430;c.fillStyle=PURPLE;c.fillRect(x,y,w,h);c.strokeStyle=LAV;c.lineWidth=14;c.strokeRect(x,y,w,h);c.lineWidth=12;c.beginPath();c.moveTo(x,y);c.lineTo(x+w/2,y+h*.55);c.lineTo(x+w,y);c.moveTo(x,y+h);c.lineTo(x+w/2,y+h*.45);c.lineTo(x+w,y+h);c.stroke();let pulse=1+.15*Math.max(Math.exp(-(((t-2.8)/.12)**2)),Math.exp(-(((t-3.25)/.12)**2)));heartPath(c,x+w/2,y+h*.55,2.4*pulse);c.fillStyle='#e1a8ff';c.fill();c.font='bold 170px Georgia';c.textAlign='center';c.fillStyle=CREAM;c.shadowColor='#0a0414';c.shadowBlur=10;c.fillText('FOR YOU',x+w/2,y+h-50);c.shadowBlur=0}
+function teddy(c,t){let cx=450,cy=300,beat=1+.06*Math.exp(-(((t%1.15)/.07)**2))+.04*Math.exp(-((((t%1.15)-.22)/.07)**2));
+c.fillStyle=FUR;for(let sx of [-1,1]){c.beginPath();c.ellipse(cx+sx*80,cy+372,65,42,0,0,Math.PI*2);c.fill();c.beginPath();c.arc(cx+sx*105,cy-100,58,0,Math.PI*2);c.fill();c.fillStyle=MUZZLE;c.beginPath();c.arc(cx+sx*105,cy-97,32,0,Math.PI*2);c.fill();c.fillStyle=FUR}
+c.fillStyle=FUR;c.beginPath();c.ellipse(cx,cy+235,150,155,0,0,Math.PI*2);c.fill();c.fillStyle=LIGHT;c.beginPath();c.ellipse(cx,cy,155,140,0,0,Math.PI*2);c.fill();c.fillStyle=FUR;c.beginPath();c.ellipse(cx,cy+5,150,135,0,0,Math.PI*2);c.fill();c.fillStyle=MUZZLE;c.beginPath();c.ellipse(cx,cy+47,75,57,0,0,Math.PI*2);c.fill();c.fillStyle=NOSE;c.beginPath();c.ellipse(cx,cy+25,26,20,0,0,Math.PI*2);c.fill();for(let sx of [-1,1]){c.fillStyle=NOSE;c.beginPath();c.ellipse(cx+sx*58,cy-56,26,32,0,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(cx+sx*58-8,cy-40,10,0,Math.PI*2);c.fill()}
+heartPath(c,cx,cy+250,11.5*beat);c.fillStyle=PINK;c.fill();for(let sx of [-1,1]){c.fillStyle=FUR;c.beginPath();c.arc(cx+sx*185,cy+250,44,0,Math.PI*2);c.fill();c.fillStyle=MUZZLE;c.beginPath();c.arc(cx+sx*185,cy+253,22,0,Math.PI*2);c.fill()}}
+function textLayer(t){let c=document.createElement('canvas');c.width=W;c.height=H;let q=c.getContext('2d');q.fillStyle='#fff';q.font='bold 14px monospace';rows.forEach((r,i)=>{let x=-((r.off+r.speed*t)%600)-300;q.fillText(r.line,x,i*CH+14)});return c}
+function render(now){let t=(now-start)/1000,scene=document.createElement('canvas');scene.width=W;scene.height=H;let s=scene.getContext('2d');s.fillStyle='#000';s.fillRect(0,0,W,H);
+if(t<6.2){envelope(s,t)}else{teddy(s,t)}
+if(t<2.4){s.fillStyle='#000';s.fillRect(0,0,W,t/2.4*H)}
+let text=textLayer(t),tc=text.getContext('2d'),id=tc.getImageData(0,0,W,H),sd=s.getImageData(0,0,W,H),out=ctx.createImageData(W,H);
+for(let i=0;i<id.data.length;i+=4){let a=id.data[i]/255,r=sd.data[i]/255,g=sd.data[i+1]/255,b=sd.data[i+2]/255,lum=.3*r+.59*g+.11*b,bright=lum>.01?Math.pow(lum,2.2)*2.4+.06:0,max=Math.max(r,g,b,.001);out.data[i]=Math.min(255,(a*(r/max)*bright+a*.05)*255);out.data[i+1]=Math.min(255,(a*(g/max)*bright+a*.045)*255);out.data[i+2]=Math.min(255,(a*(b/max)*bright+a*.08)*255);out.data[i+3]=255}
+ctx.putImageData(out,0,0);
+if(t>8.5&&(!glows.length||t-glows[glows.length-1].born>1)){let a=rand(0,Math.PI*2),rr=rand(0,70);glows.push({phrase:SORRY[Math.floor(Math.random()*SORRY.length)],x:450+Math.cos(a)*rr*1.6,y:520+Math.sin(a)*rr,born:t})}
+glows.slice(-4).forEach(g=>{let k=t-g.born;if(k<.9&&!(k>.1&&k<.2)){ctx.font='bold 26px monospace';ctx.textAlign='center';ctx.fillStyle='#ffd68c';ctx.fillText(g.phrase,g.x,g.y-20*ease(k/.3))}});
+requestAnimationFrame(render)}
+document.getElementById('replay').onclick=()=>{start=performance.now();glows=[]};
+document.getElementById('save').onclick=()=>{let a=document.createElement('a');a.download='sorry_teddy.png';a.href=canvas.toDataURL('image/png');a.click()};
+initRows();requestAnimationFrame(render);
+</script>
+</body></html>
